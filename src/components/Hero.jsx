@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { hero, site } from '../data/site.js'
 import { useTypewriter, Scramble } from './HeroFx.jsx'
 import PixelField from './PixelField.jsx'
+import PixelGirl from './PixelGirl.jsx'
 
 const fullHeadline = `${hero.line1} ${hero.typedWords.map((w) => w.text).join(', ')} ${hero.line2Rest} ${hero.line3}`
 
@@ -20,36 +21,51 @@ export default function Hero() {
 
   return (
     <section className="hero2">
-      <p className="hero2__eyebrow">
-        <span className="hero2__hindi">{hero.greetingHindi}</span>
-        <span className="hero2__name">{hero.eyebrow}</span>
-        <span className="muted"> · {hero.role}</span>
-      </p>
+      <div className="hero2__main">
+        <div className="hero2__text">
+          <p className="hero2__eyebrow">
+            <span className="hero2__hindi">{hero.greetingHindi}</span>
+            <span className="hero2__name">{hero.eyebrow}</span>
+            <span className="muted"> · {hero.role}</span>
+          </p>
 
-      <h1 className="hero2__title" aria-label={fullHeadline}>
-        <span aria-hidden="true">
-          <span className="hero2__line">{hero.line1}</span>
-          <span className="hero2__line">
-            <span className="hero2__typed" style={{ color }}>
-              {text}
+          <h1 className="hero2__title" aria-label={fullHeadline}>
+            <span aria-hidden="true">
+              <span className="hero2__line">{hero.line1}</span>
+              <span className="hero2__line">
+                <span className="hero2__typed" style={{ color }}>
+                  {text}
+                </span>
+                <span
+                  className={`hero2__cursor ${holding ? 'is-blinking' : ''}`}
+                  style={{ background: color }}
+                />{' '}
+                {hero.line2Rest}
+              </span>
+              <span className="hero2__line hero2__line--muted">{hero.line3}</span>
             </span>
-            <span
-              className={`hero2__cursor ${holding ? 'is-blinking' : ''}`}
-              style={{ background: color }}
-            />{' '}
-            {hero.line2Rest}
-          </span>
-          <span className="hero2__line hero2__line--muted">{hero.line3}</span>
-        </span>
-      </h1>
+          </h1>
 
-      <div className="hero2__row">
-        <div className="hero2__intro">
+          <button
+            type="button"
+            className="tldr"
+            aria-pressed={tldr}
+            onClick={() => {
+              setTldr((v) => !v)
+              setRuns((n) => n + 1)
+            }}
+          >
+            <span className="tldr__switch" aria-hidden="true" />
+            TL;DR
+          </button>
+
           {/* Both versions share one grid cell, so toggling never shifts the layout */}
           <div className="hero2__swap">
             <p className="hero2__long" aria-hidden={tldr} data-active={!tldr}>
               {segments.map((s) => {
-                const content = tldr ? s.t : (
+                const content = tldr ? (
+                  s.t
+                ) : (
                   <Scramble key={`${s.start}-${runs}`} text={s.t} delay={s.start * 2.2} speed={0.45} tail={10} />
                 )
                 return s.strong ? <strong key={s.start}>{content}</strong> : <span key={s.start}>{content}</span>
@@ -74,21 +90,10 @@ export default function Hero() {
           </div>
         </div>
 
-        <button
-          type="button"
-          className="tldr"
-          aria-pressed={tldr}
-          onClick={() => {
-            setTldr((v) => !v)
-            setRuns((n) => n + 1)
-          }}
-        >
-          <span className="tldr__switch" aria-hidden="true" />
-          TL;DR
-        </button>
+        <PixelGirl src={site.heroVideo} />
       </div>
 
-      <PixelField height={200} />
+      <PixelField height={120} />
     </section>
   )
 }

@@ -30,8 +30,9 @@ const hills = (W, H, t) => {
     if (y < near) return pick(['#9cc77a', '#a9d388', '#bbdb95'], x, y)
     const far = H * 0.46 + Math.sin(x * 0.08 + 1) * H * 0.12 + Math.sin(x * 0.023) * H * 0.1
     if (y < far) return pick(['#cfe6b4', '#d9ecc4', '#c4e0a6'], x, y)
-    const d = Math.hypot(x - W * 0.74, y - H * 0.7)
-    if (d < 5.2) return d < 3.6 ? '#f6b26b' : '#f9cf9c'
+    const sr = Math.min(5.2, H * 0.26)
+    const d = Math.hypot(x - W * 0.74, y - H * 0.66)
+    if (d < sr) return d < sr * 0.7 ? '#f6b26b' : '#f9cf9c'
     for (const c of clouds) {
       const e = ((x - c.cx) / c.rx) ** 2 + ((y - c.cy) / 2.4) ** 2
       if (e < 1) return hash(x, y) > 0.3 ? '#ecebf3' : '#f6f5fa'
@@ -42,22 +43,25 @@ const hills = (W, H, t) => {
 
 // 2. Chai cups with rising steam
 const chai = (W, H, t) => {
-  const cups = [0.14, 0.4, 0.66, 0.9].map((f) => Math.round(W * f)).filter((cx) => cx + 9 < W)
+  const ch = Math.max(4, Math.min(8, Math.round(H * 0.4))) // cup height scales with strip
+  const hw = Math.round(ch * 0.65) // half width
+  const top = 2 + ch // tea row
+  const cups = [0.14, 0.4, 0.66, 0.9].map((f) => Math.round(W * f)).filter((cx) => cx + hw + 4 < W)
   return (x, y) => {
     if (y < 2) return pick(['#e8d9c6', '#e2d0ba', '#eadfcf'], x, y)
     for (const cx of cups) {
       const dx = x - cx
-      if (y === 2 && Math.abs(dx) <= 7) return '#cdb5e0' // saucer
-      if (y >= 3 && y <= 10 && Math.abs(dx) <= 5) {
-        if (y === 10) return '#c98a4b' // tea
-        return y === 6 ? '#f2ddfc' : pick(['#895486', '#7d4b7a', '#935f90'], x, y)
+      if (y === 2 && Math.abs(dx) <= hw + 2) return '#cdb5e0' // saucer
+      if (y >= 3 && y <= top && Math.abs(dx) <= hw) {
+        if (y === top) return '#c98a4b' // tea
+        return y === 3 + Math.floor(ch / 2) ? '#f2ddfc' : pick(['#895486', '#7d4b7a', '#935f90'], x, y)
       }
       // handle
-      if ((dx === 7 && y >= 5 && y <= 8) || (dx === 6 && (y === 5 || y === 8))) return '#895486'
+      if ((dx === hw + 2 && y >= 4 && y <= top - 2) || (dx === hw + 1 && (y === 4 || y === top - 2))) return '#895486'
       // steam
-      if (y > 11) {
-        const len = H * 0.55
-        const k = (y - 11) / len
+      if (y > top + 1) {
+        const len = Math.max(3, H - top - 1)
+        const k = (y - top - 1) / len
         if (k < 1) {
           for (const off of [-2, 2]) {
             const wave = Math.sin(y * 0.35 - t * 3 + cx + off) * 1.6
@@ -74,7 +78,11 @@ const chai = (W, H, t) => {
 
 // 3. Blossom trees with falling petals
 const blossoms = (W, H, t) => {
-  const trees = [0.12, 0.38, 0.63, 0.88].map((f, i) => ({ cx: Math.round(W * f), r: 7 + (i % 2) * 2 }))
+  const th = Math.max(2, Math.round(H * 0.18)) // trunk height
+  const trees = [0.12, 0.38, 0.63, 0.88].map((f, i) => ({
+    cx: Math.round(W * f),
+    r: Math.max(3, Math.min(9, Math.round(H * 0.26) + (i % 2))),
+  }))
   const petals = new Set()
   const n = Math.max(8, Math.floor(W / 6))
   for (let i = 0; i < n; i++) {
@@ -86,8 +94,8 @@ const blossoms = (W, H, t) => {
   return (x, y) => {
     if (y < 3) return pick(['#a9d388', '#bbdb95', '#c4e0a6'], x, y)
     for (const { cx, r } of trees) {
-      if (Math.abs(x - cx) <= 1 && y < 10) return '#8a6a55'
-      const d = Math.hypot(x - cx, y - (9 + r * 0.7))
+      if (Math.abs(x - cx) <= 1 && y < 3 + th + 1) return '#8a6a55'
+      const d = Math.hypot(x - cx, y - (3 + th + r * 0.6))
       if (d < r && !(d > r - 1.5 && hash(x, y) > 0.55)) {
         return pick(['#f2ddfc', '#e6c3f2', '#d9a7d6', '#c98fc6'], x, y)
       }
