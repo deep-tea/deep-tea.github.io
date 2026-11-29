@@ -21,12 +21,39 @@ export const site = {
 
 export const hero = {
   greetingHindi: 'नमस्ते',
-  greeting: 'HELLO /',
-  welcome: 'Welcome to the creative land!',
-  title: 'I’m Deepti Gupta',
-  tagline: 'Product Design | Illustrations | Branding',
-  description:
-    'I am a designer crafting digital experiences for easy usability, aesthetics and functionality.',
+  eyebrow: 'Deepti Gupta',
+  role: 'Product designer & illustrator',
+  // Headline: line1 + [typed word] + line2Rest, then line3 in grey
+  line1: 'I design',
+  typedWords: [
+    { text: 'products', color: '#895486' },
+    { text: 'brands', color: '#d9734e' },
+    { text: 'illustrations', color: '#4f8f9b' },
+    { text: 'experiences', color: '#6f9f4a' },
+  ],
+  line2Rest: 'that feel',
+  line3: 'like a warm cup of chai.',
+  // Full intro (TL;DR off). `strong` segments are highlighted.
+  long: [
+    { t: 'I’m a product designer and illustrator from ' },
+    { t: 'IIT (BHU) Varanasi', strong: true },
+    { t: '. I studied architecture, found my way to product design, and learned the product journey at ' },
+    { t: 'Niti.ai', strong: true },
+    { t: '. As Secretary of the ' },
+    { t: 'Design Club', strong: true },
+    { t: ', I ran workshops and led design teams for college fests. I care about usability, aesthetics and function, and I’m always experimenting with painting, digital art and motion.' },
+  ],
+  // Short version (TL;DR on)
+  short: [
+    'Product Design',
+    'UI/UX',
+    'Illustration',
+    'Branding',
+    'Logo Design',
+    'Visual Design',
+    'Merch & Packaging',
+    'Motion Design',
+  ],
 }
 
 // layout: 'feature' = full-width colored card, 'square' = half-width, 'wide' = full-width banner, 'small' = third
