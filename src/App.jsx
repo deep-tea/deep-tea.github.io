@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import Nav from './components/Nav.jsx'
 import Footer from './components/Footer.jsx'
+import InkFilter from './components/InkFilter.jsx'
 import Home from './pages/Home.jsx'
 import About from './pages/About.jsx'
 
@@ -9,11 +10,13 @@ import About from './pages/About.jsx'
 function ScrollManager() {
   const { pathname, hash } = useLocation()
   useEffect(() => {
-    if (hash) {
-      const el = document.getElementById(hash.slice(1))
-      if (el) return el.scrollIntoView({ behavior: 'smooth' })
+    const el = hash ? document.getElementById(hash.slice(1)) : null
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' })
+    } else {
+      window.scrollTo(0, 0)
     }
-    window.scrollTo(0, 0)
+    // no return value: effects may only return a cleanup function
   }, [pathname, hash])
   return null
 }
@@ -21,6 +24,7 @@ function ScrollManager() {
 export default function App() {
   return (
     <>
+      <InkFilter />
       <ScrollManager />
       <Nav />
       <main className="container" id="top">

@@ -1,3 +1,6 @@
 node_modules
 dist
 .DS_Store
+
+# Awesome Serif: desktop licence only — don't publish the font file
+public/fonts/awesome-serif/

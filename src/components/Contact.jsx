@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { site } from '../data/site.js'
 import SectionTitle from './SectionTitle.jsx'
+import { Shape } from './Shapes.jsx'
 
 // No backend: the form opens the visitor's mail client with the message prefilled.
 // To collect submissions instead, point `onSubmit` at Formspree / Netlify Forms / your API.
@@ -17,9 +18,10 @@ export default function Contact({ title = 'Start a Little Design Dialogue', show
 
   return (
     <section className="contact" id="contact">
-      <SectionTitle accent>Connect</SectionTitle>
+      <SectionTitle accent shape="star8" shapeColor="var(--olive)">Connect</SectionTitle>
 
       <div className="contact__card">
+        <Shape type="cog" color="var(--mustard)" className="contact__shape" />
         <h3 className="display">{title}</h3>
         <p className="muted">
           Feel free to reach out—whether it’s a project, a collaboration, or just a creative chat. I’m

@@ -9,10 +9,12 @@ import { useEffect, useRef, useState } from 'react'
 const COLS = 50 // horizontal resolution of the pixel art
 const GAP = 0.18 // gap between cells, as a fraction of the cell size
 const CROP = { x: 0.06, y: 0.15, w: 0.88, h: 0.8 } // region of the video the figure occupies
-const EMPTY = 'rgba(137, 84, 134, 0.06)'
+const EMPTY = 'rgba(120, 72, 42, 0.06)'
 const POSTERIZE = 24 // colour step, gives a flatter pixel-art palette
 
-export default function PixelGirl({ src }) {
+const hexToRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+
+export default function PixelGirl({ src, palette, cols = COLS }) {
   const wrapRef = useRef(null)
   const canvasRef = useRef(null)
   const videoRef = useRef(null)
@@ -26,6 +28,22 @@ export default function PixelGirl({ src }) {
     const sample = document.createElement('canvas')
     const sctx = sample.getContext('2d', { willReadFrequently: true })
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const pal = palette?.map(hexToRgb)
+    const COLS = cols
+    // snap a colour to the nearest palette swatch (keeps the pixel art on-brand)
+    const toColor = (r, g, b) => {
+      if (!pal) {
+        const q = (v) => Math.min(255, Math.round(v / POSTERIZE) * POSTERIZE)
+        return `rgb(${q(r)}, ${q(g)}, ${q(b)})`
+      }
+      let best = pal[0]
+      let bd = Infinity
+      for (const p of pal) {
+        const d = (p[0] - r) ** 2 * 0.3 + (p[1] - g) ** 2 * 0.59 + (p[2] - b) ** 2 * 0.11
+        if (d < bd) (bd = d), (best = p)
+      }
+      return `rgb(${best[0]}, ${best[1]}, ${best[2]})`
+    }
 
     let rows = 0
     let cell = 0
@@ -89,11 +107,10 @@ export default function PixelGirl({ src }) {
           let color = EMPTY
           let lift = 0
           if (data[k + 3] > 110) {
-            const q = (v) => Math.min(255, Math.round(v / POSTERIZE) * POSTERIZE)
-            color = `rgb(${q(data[k])}, ${q(data[k + 1])}, ${q(data[k + 2])})`
+            color = toColor(data[k], data[k + 1], data[k + 2])
             if (near < 3) lift = cell * 0.18
           } else if (near < 4) {
-            color = `rgba(137, 84, 134, ${(0.3 * (1 - near / 4)).toFixed(2)})`
+            color = `rgba(120, 72, 42, ${(0.3 * (1 - near / 4)).toFixed(2)})`
           }
           ctx.fillStyle = color
           ctx.fillRect(offX + c * cell, offY + r * cell - lift, size, size)
@@ -155,7 +172,7 @@ export default function PixelGirl({ src }) {
       canvas.removeEventListener('pointermove', onMove)
       canvas.removeEventListener('pointerleave', onLeave)
     }
-  }, [src])
+  }, [src, palette, cols])
 
   return (
     <div className="pixel-girl" ref={wrapRef}>

@@ -9,7 +9,7 @@ export const site = {
   email: 'dee99.gupta@gmail.com',
   calendly: 'https://calendly.com/dee99-gupta/30min',
   resume: 'https://deeptea.framer.website/resume', // TODO: replace with /resume.pdf
-  logo: `${CDN}/images/Pvo6m7hRy5vAc2pZZF5iPoEzA.png`,
+  logo: '/logo-deeptea.svg',
   playgroundBadge: `${CDN}/images/FKcc8lbu6RHCVs5HPBwbb8Ju6E.png`,
   heroVideo: `${CDN}/assets/dcs4vpT5f2x5eiSsh3TGk15RNs4.webm`,
   socials: [
@@ -19,42 +19,139 @@ export const site = {
   ],
 }
 
+// ---------- Hero: interactive pixel grid ----------
+// One belief + ~three images per composition, placed on a cell grid.
+// Positions are 1-based { c: column, r: row, w: width, h: height } in cells.
+// `d` = desktop grid (12 × 6), `m` = mobile grid (6 × 9).
+// `fit: 'contain'` keeps cut-out images (transparent PNGs) whole, like objects on the grid.
+// `back` = the solid colour an image shows when it is flipped.
+
+const unsplash = (id) => `https://images.unsplash.com/${id}?w=900&q=75&auto=format&fit=crop`
+
+// Earthen palette for shapes and grid tiles; maroon stays the ink (type, line, logo)
+export const palette = {
+  paper: '#EEE8DC',
+  ink: '#7A1C2A', // maroon
+  coffee: '#51392B',
+  terracotta: '#C77E5B',
+  mustard: '#C69536',
+  olive: '#70765A',
+  sand: '#DDCDB3',
+}
+const P = palette
+
 export const hero = {
   greetingHindi: 'नमस्ते',
-  eyebrow: 'Deepti Gupta',
-  role: 'Product designer & illustrator',
-  // Headline: line1 + [typed word] + line2Rest, then line3 in grey
-  line1: 'I design',
-  typedWords: [
-    { text: 'products', color: '#895486' },
-    { text: 'brands', color: '#d9734e' },
-    { text: 'illustrations', color: '#4f8f9b' },
-    { text: 'experiences', color: '#6f9f4a' },
+  name: 'Deepti Gupta',
+  role: 'Product Designer',
+  meta: 'Portfolio — 2026',
+  grid: { d: { cols: 12, rows: 6 }, m: { cols: 6, rows: 9 } },
+  idleSeconds: 10,
+  intro:
+    'I’m a product designer with roots in architecture (IIT BHU) and a habit of illustrating. I design for usability, clarity and feel — products that are personal, soothing or refreshing, never a generic template.',
+  closing: [
+    { t: 'Designed', strong: true },
+    { t: ' around people, crafted ' },
+    { t: 'with intention', strong: true },
+    { t: '.' },
   ],
-  line2Rest: 'that feel',
-  line3: 'like a warm cup of chai.',
-  // Full intro (TL;DR off). `strong` segments are highlighted.
-  long: [
-    { t: 'I’m a product designer and illustrator from ' },
-    { t: 'IIT (BHU) Varanasi', strong: true },
-    { t: '. I studied architecture, found my way to product design, and learned the product journey at ' },
-    { t: 'Niti.ai', strong: true },
-    { t: '. As Secretary of the ' },
-    { t: 'Design Club', strong: true },
-    { t: ', I ran workshops and led design teams for college fests. I care about usability, aesthetics and function, and I’m always experimenting with painting, digital art and motion.' },
-  ],
-  // Short version (TL;DR on)
-  short: [
-    'Product Design',
-    'UI/UX',
-    'Illustration',
-    'Branding',
-    'Logo Design',
-    'Visual Design',
-    'Merch & Packaging',
-    'Motion Design',
+  compositions: [
+    {
+      id: 'feeling',
+      title: 'The feeling',
+      quote: ['I design experiences', 'that feel like a', 'warm cup of chai.'],
+      quotePos: { d: { c: 1, r: 2, w: 6, h: 3 }, m: { c: 1, r: 1, w: 6, h: 3 } },
+      colors: [P.terracotta, P.mustard, P.sand, P.mustard],
+      images: [
+        { src: unsplash('photo-1786161320176-96236ee66981'), alt: 'Glass of chai in a sunlit room', back: P.terracotta,
+          d: { c: 8, r: 1, w: 2, h: 3 }, m: { c: 1, r: 4, w: 2, h: 3 } },
+        { src: unsplash('photo-1626785462944-60d2db56c1c5'), alt: 'Sunlight through a window', back: P.mustard,
+          d: { c: 10, r: 4, w: 3, h: 2 }, m: { c: 3, r: 5, w: 4, h: 2 } },
+        { src: unsplash('photo-1619581073186-5b4ae1b0caad'), alt: 'Clay kulhads on a table', back: P.sand,
+          d: { c: 11, r: 1, w: 1, h: 1 }, m: { c: 6, r: 8, w: 1, h: 1 } },
+      ],
+      fills: [
+        { c: 7, r: 5, color: P.terracotta, m: { c: 4, r: 4 } },
+        { c: 12, r: 2, color: P.mustard, m: { c: 3, r: 8 } },
+        { c: 2, r: 6, color: P.sand, m: { c: 1, r: 9 } },
+        { c: 9, r: 6, color: P.mustard, m: { c: 5, r: 9 } },
+      ],
+    },
+    {
+      id: 'philosophy',
+      title: 'The philosophy',
+      quote: ['Creativity makes us', 'human — and our', 'products too.'],
+      quotePos: { d: { c: 6, r: 3, w: 7, h: 3 }, m: { c: 1, r: 5, w: 6, h: 3 } },
+      colors: [P.olive, P.terracotta, P.mustard, P.sand],
+      images: [
+        // Deepti's own digital painting
+        { src: 'https://framerusercontent.com/images/0F0ydxAFTB2ramtVOw7lFH40Y.png', alt: 'Digital painting by Deepti', back: P.olive,
+          d: { c: 1, r: 1, w: 2, h: 2 }, m: { c: 1, r: 1, w: 3, h: 3 } },
+        { src: unsplash('photo-1783764245498-31991c8a6cae'), alt: 'Floral block-print pattern', back: P.terracotta,
+          d: { c: 3, r: 4, w: 2, h: 2 }, m: { c: 4, r: 8, w: 3, h: 2 } },
+        { src: unsplash('photo-1739242895622-ed842c09d596'), alt: 'Hands drawing a kolam', back: P.mustard,
+          d: { c: 9, r: 1, w: 2, h: 2 }, m: { c: 5, r: 2, w: 2, h: 2 } },
+      ],
+      fills: [
+        { c: 4, r: 2, color: P.olive, m: { c: 4, r: 1 } },
+        { c: 7, r: 1, color: P.terracotta, m: { c: 6, r: 4 } },
+        { c: 1, r: 5, color: P.mustard, m: { c: 1, r: 8 } },
+        { c: 12, r: 1, color: P.sand, m: { c: 2, r: 9 } },
+      ],
+    },
+    {
+      id: 'craft',
+      title: 'The craft',
+      quote: ['Easy to use.', 'Easy on the eyes.', 'Built to work.'],
+      quotePos: { d: { c: 1, r: 1, w: 6, h: 2 }, m: { c: 1, r: 1, w: 6, h: 2 } },
+      colors: [P.coffee, P.sand, P.olive, P.mustard],
+      images: [
+        // Deepti's Bubbles app screens (cut-out PNG)
+        { src: 'https://framerusercontent.com/images/SHaGvpGxFHnzYXed919YHazSorg.png', alt: 'Bubbles app screens', back: P.sand, fit: 'contain',
+          d: { c: 8, r: 1, w: 3, h: 2 }, m: { c: 1, r: 3, w: 4, h: 2 } },
+        { src: unsplash('photo-1581291518633-83b4ebd1d83e'), alt: 'Hand sketching wireframes', back: P.coffee,
+          d: { c: 3, r: 4, w: 2, h: 2 }, m: { c: 5, r: 4, w: 2, h: 2 } },
+        { src: unsplash('photo-1777783577112-97d9ba648394'), alt: 'Vintage radio tuning dial', back: P.olive,
+          d: { c: 11, r: 4, w: 1, h: 1 }, m: { c: 2, r: 7, w: 2, h: 2 } },
+      ],
+      fills: [
+        { c: 7, r: 4, color: P.coffee, m: { c: 5, r: 3 } },
+        { c: 12, r: 1, color: P.mustard, m: { c: 1, r: 6 } },
+        { c: 6, r: 6, color: P.terracotta, m: { c: 6, r: 7 } },
+        { c: 9, r: 5, color: P.mustard, m: { c: 4, r: 9 } },
+      ],
+    },
+    {
+      id: 'approach',
+      title: 'The approach',
+      quote: ['Curiosity', 'before conclusions.'],
+      quotePos: { d: { c: 4, r: 4, w: 7, h: 2 }, m: { c: 1, r: 6, w: 6, h: 2 } },
+      colors: [P.olive, P.mustard, P.coffee, P.sand],
+      images: [
+        { src: unsplash('photo-1516522184673-de15e930962f'), alt: 'Geometry of a stepwell', back: P.mustard,
+          d: { c: 1, r: 1, w: 3, h: 3 }, m: { c: 1, r: 1, w: 3, h: 4 } },
+        { src: unsplash('photo-1767093061114-fca0e996d6cb'), alt: 'Hand holding a vintage camera', back: P.olive,
+          d: { c: 9, r: 1, w: 2, h: 2 }, m: { c: 5, r: 1, w: 2, h: 2 } },
+        { src: unsplash('photo-1512119706465-5f60cf4d3e2d'), alt: 'Terracotta tiles with leaves', back: P.coffee,
+          d: { c: 12, r: 4, w: 1, h: 2 }, m: { c: 6, r: 8, w: 1, h: 2 } },
+      ],
+      fills: [
+        { c: 5, r: 2, color: P.olive, m: { c: 4, r: 3 } },
+        { c: 7, r: 1, color: P.mustard, m: { c: 5, r: 4 } },
+        { c: 2, r: 5, color: P.terracotta, m: { c: 1, r: 9 } },
+        { c: 11, r: 3, color: P.sand, m: { c: 3, r: 8 } },
+      ],
+    },
   ],
 }
+
+/*
+  Photo credits (Unsplash License — free to use, hotlinked from images.unsplash.com):
+  chai glass — Giri · window light — Huma Kabakci · kulhads — Harsh Pandey
+  block print — The Metropolitan Museum of Art · kolam — Karthick Gislen
+  wireframes — Kelly Sikkema · radio dial — Sung Jin Cho
+  stepwell — Wim Arys · vintage camera — Tuaans · terracotta tiles — Tim Mossholder
+*/
 
 // layout: 'feature' = full-width colored card, 'square' = half-width, 'wide' = full-width banner, 'small' = third
 export const projectGroups = [
@@ -67,7 +164,7 @@ export const projectGroups = [
         subtitle: 'Sustainable clothing for kids',
         description: 'Enhancing trust and easy selling for a pre-loved clothing marketplace',
         image: `${CDN}/images/SHaGvpGxFHnzYXed919YHazSorg.png`,
-        bg: '#CCDDE0',
+        bg: null,
         layout: 'feature',
         href: 'https://deeptea.framer.website/ux/bubbles',
         cta: true,
@@ -79,7 +176,7 @@ export const projectGroups = [
         description:
           'Introducing community engagement and curated cycling routes tailored for leisure rides and daily fitness—enhancing user confidence, well-being, and community exploration.',
         image: `${CDN}/images/VEnM2NH2vWcXCxsamdfkOerEuk.png`,
-        bg: '#BBDB95',
+        bg: null,
         layout: 'feature',
         href: 'https://deeptea.framer.website/ux/mybyk',
         cta: true,

@@ -24,7 +24,7 @@ export default function Nav() {
     <header className={`nav ${scrolled ? 'nav--scrolled' : ''}`}>
       <div className="nav__inner">
         <Link to="/" className="nav__logo" aria-label="Home">
-          <img src={site.logo} alt="DeepTea" width="58" height="37" />
+          <img src={site.logo} alt="DeepTea" width="70" height="44" />
         </Link>
 
         <button

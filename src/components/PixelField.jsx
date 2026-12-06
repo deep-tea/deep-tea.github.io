@@ -10,7 +10,7 @@ const PITCH = 8 // px per cell (cell + gap)
 const CELL = 6.5 // px drawn per cell
 const SCENE_SECONDS = 7
 const TRANSITION_SECONDS = 1.4
-const EMPTY = 'rgba(137, 84, 134, 0.06)'
+const EMPTY = 'rgba(120, 72, 42, 0.06)'
 
 const hash = (x, y) => {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
@@ -66,7 +66,7 @@ const chai = (W, H, t) => {
           for (const off of [-2, 2]) {
             const wave = Math.sin(y * 0.35 - t * 3 + cx + off) * 1.6
             if (Math.abs(dx - off - wave) < 0.7 && hash(x, y + Math.floor(t * 4)) > 0.15) {
-              return `rgba(137, 84, 134, ${(0.45 * (1 - k)).toFixed(2)})`
+              return `rgba(120, 72, 42, ${(0.45 * (1 - k)).toFixed(2)})`
             }
           }
         }
@@ -179,7 +179,7 @@ export default function PixelField({ height = 200 }) {
           const scene = next && p > thresholds[r * cols + c] ? next : cur
           let color = scene(c, y)
           const near = Math.hypot(c - pointer.x, r - pointer.y)
-          if (!color && near < 4) color = `rgba(137, 84, 134, ${(0.35 * (1 - near / 4)).toFixed(2)})`
+          if (!color && near < 4) color = `rgba(120, 72, 42, ${(0.35 * (1 - near / 4)).toFixed(2)})`
           ctx.fillStyle = color || EMPTY
           const lift = color && near < 3 ? 1 : 0
           ctx.fillRect(offsetX + c * PITCH, r * PITCH - lift, CELL, CELL)
