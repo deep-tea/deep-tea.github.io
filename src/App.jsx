@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from 'react-router-dom'
 import Nav from './components/Nav.jsx'
 import Footer from './components/Footer.jsx'
 import InkFilter from './components/InkFilter.jsx'
+import ClickFx from './components/ClickFx.jsx'
 import Home from './pages/Home.jsx'
 import About from './pages/About.jsx'
 
@@ -25,6 +26,7 @@ export default function App() {
   return (
     <>
       <InkFilter />
+      <ClickFx />
       <ScrollManager />
       <Nav />
       <main className="container" id="top">

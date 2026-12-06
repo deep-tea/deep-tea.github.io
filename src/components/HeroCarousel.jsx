@@ -183,6 +183,8 @@ export default function HeroCarousel() {
   const [inView, setInView] = useState(false) // only rotate slides while the hero is on screen
   const heroRef = useRef(null)
   const sceneRef = useRef(null)
+  const stageRef = useRef(null)
+  const [cell, setCell] = useState(null) // tinted grid box under the mouse
   const playBtnReturn = useRef(null)
   const navigate = useNavigate()
 
@@ -244,6 +246,53 @@ export default function HeroCarousel() {
     return () => clearTimeout(t)
   }, [active, playing, inView, go])
 
+  // tint the grid box under the mouse (same maths as the CSS grid in .hero5__stage::before)
+  useEffect(() => {
+    const hero = heroRef.current
+    const stage = stageRef.current
+    if (!hero || !stage || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    let last = ''
+    const onMove = (e) => {
+      const r = stage.getBoundingClientRect()
+      const h = hero.getBoundingClientRect()
+      const mobile = window.innerWidth <= 760
+      const u = r.width / (mobile ? 390 : 2380)
+      const pw = mobile ? 97.5 * u : 289 * u
+      const ph = mobile ? 97.5 * u : 288.5 * u
+      const x0 = mobile ? r.left : r.left + 174 * u
+      const y0 = mobile ? r.top : r.top - 4 * u
+      const line = mobile ? 1 : Math.max(1, 3 * u)
+      const bottom = r.top + (mobile ? 664 : 1158) * u
+      if (e.clientY > bottom || e.clientY < r.top) {
+        if (last) setCell(null)
+        last = ''
+        return
+      }
+      const i = Math.floor((e.clientX - x0) / pw)
+      const j = Math.floor((e.clientY - y0) / ph)
+      const key = `${i},${j}`
+      if (key === last) return
+      last = key
+      const top = Math.max(r.top, y0 + j * ph + line)
+      setCell({
+        left: x0 + i * pw + line - h.left,
+        top: top - h.top,
+        width: pw - line,
+        height: Math.min(y0 + (j + 1) * ph, bottom) - top,
+      })
+    }
+    const onLeave = () => {
+      last = ''
+      setCell(null)
+    }
+    hero.addEventListener('pointermove', onMove)
+    hero.addEventListener('pointerleave', onLeave)
+    return () => {
+      hero.removeEventListener('pointermove', onMove)
+      hero.removeEventListener('pointerleave', onLeave)
+    }
+  }, [])
+
   // 3D tilt: the scene leans toward the cursor; layers sit at different depths
   useEffect(() => {
     const hero = heroRef.current
@@ -291,8 +340,9 @@ export default function HeroCarousel() {
         {active === 2 && 'Let’s play? A one-minute game: Spill the Tea.'}
       </p>
 
-      <div className={`hero5__stage ${morphing ? 'is-morphing' : 'is-entering'} ${snap ? 'is-snap' : ''} on-${active}`}>
-        <div className="hero5__scene" ref={sceneRef}>
+      <span className={`hero5__cell ${cell ? 'is-on' : ''}`} style={cell || undefined} aria-hidden="true" />
+      <div ref={stageRef} className={`hero5__stage ${morphing ? 'is-morphing' : 'is-entering'} ${snap ? 'is-snap' : ''} on-${active}`}>
+        <div className={`hero5__scene ${active === 2 ? 'is-flat' : ''}`} ref={sceneRef}>
         <div className={`s3-layer ${active === 2 ? 'is-on' : ''}`} aria-hidden={active !== 2}>
           <PlayPreview
             active={active === 2 && !playing}

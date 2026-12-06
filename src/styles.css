@@ -857,10 +857,11 @@ a.stop:hover .medal__shape { transform: rotate(14deg); }
   inset: 0;
   z-index: 1;
   transform-style: preserve-3d;
-  transform: rotateY(calc(var(--tx) * 10deg)) rotateX(calc(var(--ty) * -8deg));
+  transform: rotateY(calc(var(--tx) * 6deg)) rotateX(calc(var(--ty) * -5deg));
   transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
   will-change: transform;
 }
+.hero5__scene.is-flat { transform: none; } /* slide 3 (the game) never tilts */
 /* depth replaces z-index inside the 3D scene: blocks < frames < badge < words */
 .hero5__scene .act--block { translate: 0 0 0; }
 .hero5__scene .act--frame { translate: 0 0 calc(var(--u) * 110); }
@@ -1619,16 +1620,13 @@ body,
 }
 
 /* ==========================================================================
-   CUSTOM CURSORS — chrome arrow everywhere, chrome hand on anything clickable
+   CUSTOM CURSOR — brown arrow with a little box at its tip.
+   Hover on anything clickable fills the box; clicking pops a square + sparks.
    ========================================================================== */
-:root {
-  --cur-arrow: url('/cursors/arrow.png') 1 0;
-  --cur-hand: url('/cursors/hand.png') 10 0;
-}
 html,
 body {
-  cursor: var(--cur-arrow), auto;
-  cursor: image-set(url('/cursors/arrow.png') 1x, url('/cursors/arrow@2x.png') 2x) 1 0, auto;
+  cursor: url('/cursors/pointer.png') 8 7, auto;
+  cursor: image-set(url('/cursors/pointer.png') 1x, url('/cursors/pointer@2x.png') 2x) 8 7, auto;
 }
 a[href],
 button:not(:disabled),
@@ -1637,9 +1635,43 @@ summary,
 label[for],
 select,
 .s3__cup {
-  cursor: var(--cur-hand), pointer !important;
-  cursor: image-set(url('/cursors/hand.png') 1x, url('/cursors/hand@2x.png') 2x) 10 0, pointer !important;
+  cursor: url('/cursors/pointer-hover.png') 8 7, pointer !important;
+  cursor: image-set(url('/cursors/pointer-hover.png') 1x, url('/cursors/pointer-hover@2x.png') 2x) 8 7, pointer !important;
 }
-button:disabled { cursor: var(--cur-arrow), default !important; }
+button:disabled { cursor: url('/cursors/pointer.png') 8 7, default !important; }
 input:not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']),
 textarea { cursor: text; }
+
+/* click: the box pops out from the tip, plus four pixel sparks */
+.clickfx { position: fixed; z-index: 2000; width: 0; height: 0; pointer-events: none; }
+.clickfx i {
+  position: absolute;
+  left: -14px;
+  top: -10px;
+  width: 28px;
+  height: 18px;
+  border: 1.6px solid #7e4426;
+  border-radius: 5px;
+  background: rgba(198, 149, 54, 0.35);
+  animation: clickfx-box 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.clickfx b { position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; background: #a8642f; animation: clickfx-px 0.5s steps(5) forwards; }
+.clickfx b:nth-of-type(1) { --dx: -16px; --dy: -14px; }
+.clickfx b:nth-of-type(2) { --dx: 16px; --dy: -14px; background: #c69536; }
+.clickfx b:nth-of-type(3) { --dx: -16px; --dy: 14px; background: #c69536; }
+.clickfx b:nth-of-type(4) { --dx: 16px; --dy: 14px; }
+@keyframes clickfx-box { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes clickfx-px { from { transform: none; opacity: 1; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+/* buttons sink a touch while pressed */
+.is-pressing .gbtn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+
+/* hero grid: the box under the mouse gets a light tint */
+.hero5__cell {
+  position: absolute;
+  z-index: 0;
+  background: rgba(198, 149, 54, 0.12);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, left 0.18s ease, top 0.18s ease;
+}
+.hero5__cell.is-on { opacity: 1; }
